@@ -1,8 +1,8 @@
 # Community
 
-I chose **r/soccer** because it is one of the largest and most active online soccer communities, with discussions covering international tournaments, club football, transfers, tactics, managers, and players. The community contains a wide variety of discourse styles ranging from detailed tactical analysis to emotional match reactions and subjective player evaluations.
+I chose **r/soccer** as the primary community for this project because it is one of the largest and most active online soccer communities, with discussions covering international tournaments, club football, transfers, tactics, managers, and players. The community contains a wide variety of discourse styles ranging from detailed tactical analysis to emotional match reactions and subjective player evaluations. To capture both international and club-football discussions, I also included one discussion thread from **r/PremierLeague** during data collection.
 
-Before defining labels, I reviewed comments from multiple sources within r/soccer, including FIFA World Cup post-match threads, Daily Discussion threads, and Premier League discussion threads. After reading and collecting comments, three recurring discourse patterns consistently appeared: analytical explanations, subjective opinions, and emotional reactions.
+Before defining labels, I reviewed comments from multiple sources including FIFA World Cup post-match threads, Daily Discussion threads, and Premier League discussion threads. After reading and collecting comments, three recurring discourse patterns consistently appeared: analytical explanations, subjective opinions, and emotional reactions.
 
 ---
 
@@ -14,7 +14,7 @@ Before defining labels, I reviewed comments from multiple sources within r/socce
 
 ### Clear Example 1
 
-> "Limiting Croatia to 0.5 xg suggests that was a better defensive effort than most are saying. I know the back 4 was England's biggest concern going into the tournament but they weren't exactly leaking chances tonight."
+> "Limiting Croatia to 0.5 xG suggests that was a better defensive effort than most are saying. I know the back 4 was England's biggest concern going into the tournament but they weren't exactly leaking chances tonight."
 
 ### Clear Example 2
 
@@ -98,7 +98,13 @@ For example:
 
 This comment contains emotional language ("I love"), but its primary purpose is evaluating a coaching decision. In these situations, comments are labeled according to their primary purpose rather than the presence of emotional wording alone.
 
-During annotation, every comment was assigned exactly one label using these decision rules.
+The labels are designed to be mutually exclusive by focusing on the primary purpose of each comment:
+
+- Analysis explains why.
+- Opinion evaluates what.
+- Reaction expresses how someone feels.
+
+During annotation, every comment was assigned exactly one label. No "other" category was used because the three labels covered the vast majority of discourse observed in the dataset.
 
 ---
 
@@ -112,6 +118,8 @@ The final dataset contains **220 labeled comments** collected from **five discus
 
 * Four discussion threads from r/soccer
 * One discussion thread from r/PremierLeague
+
+No single label exceeded 70% of the dataset, which helped reduce the risk of the classifier over-predicting a majority class.
 
 Final label distribution:
 
@@ -145,7 +153,7 @@ Finally, I will compare the fine-tuned DistilBERT model against a zero-shot base
 
 ---
 
-# Dataset Splitting -
+# Dataset Splitting
 
 The dataset will be split into training, validation, and test sets using a 70% / 15% / 15% split. The training set will be used to fine-tune the model, the validation set will be used to monitor performance during training, and the test set will be reserved for final evaluation.
 
@@ -200,23 +208,3 @@ After training and evaluation, I plan to use AI assistance to review the model's
 * Whether specific discussion types (post-match reactions, tactical discussions, player debates) produce more errors
 
 Any patterns suggested by AI will be verified manually by reviewing the underlying examples rather than accepting the conclusions automatically. The goal is to use AI as a tool for identifying potential trends while ensuring that the final analysis remains grounded in the actual dataset and evaluation results.
-
----
-
-# Mutual Exclusivity and Boundary Rules
-
-The labels are designed to be mutually exclusive by focusing on the primary purpose of the comment.
-
-* **Analysis** explains why.
-* **Opinion** evaluates what.
-* **Reaction** expresses how someone feels.
-
-When a comment contains elements of multiple labels, the primary purpose of the comment determines the final label. During annotation, every comment was assigned exactly one label. No "other" category was used because the three labels covered the vast majority of discourse observed in r/soccer discussions.
-
-The most difficult boundary is between Analysis and Opinion because many soccer discussions combine a judgment with supporting evidence. My decision rule is that if a comment provides evidence or reasoning that explains the conclusion, it is labeled Analysis. If it primarily states a judgment or prediction without substantial reasoning, it is labeled Opinion.
-
----
-
-# Community and Label Summary
-
-r/soccer contains a mixture of tactical discussion, player and team evaluations, predictions, and emotional reactions to matches and football-related events. The distinction between Analysis, Opinion, and Reaction matters because soccer fans regularly debate whether a comment is supported by reasoning, based on personal belief, or simply reacting emotionally to what happened. These three labels capture meaningful differences in discourse while remaining mutually exclusive and applicable to more than 90% of the comments observed during data collection.
