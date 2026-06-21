@@ -125,6 +125,26 @@ If a label had become significantly underrepresented during collection, I planne
 
 ---
 
+# Evaluation Metrics
+
+I will evaluate the classifier using overall accuracy, per-class precision, recall, F1-score, and a confusion matrix.
+
+**Accuracy** provides a high-level measure of how often the model predicts the correct label. However, accuracy alone can be misleading because the dataset is not perfectly balanced. Since Opinion comments are more common than Reaction comments, a model could achieve reasonable accuracy while performing poorly on one of the smaller classes.
+
+**Precision, recall, and F1-score** will be reported for each label individually:
+
+* Precision measures how often a predicted label is correct.
+* Recall measures how many examples of a label the model successfully identifies.
+* F1-score balances precision and recall and provides a more complete view of performance.
+
+I consider per-class F1-score especially important because the goal is not only to classify the most common comments correctly, but also to distinguish between Analysis, Opinion, and Reaction comments consistently.
+
+I will also use a **confusion matrix** to understand which labels the model confuses most often. I expect the most challenging boundary to be between Analysis and Opinion because many soccer comments combine judgments with supporting evidence. The confusion matrix will help identify not only how many errors occur, but also which label pairs are most frequently confused. Directional confusion patterns can reveal whether specific label boundaries, such as Analysis versus Opinion, are not sufficiently represented in the training data.
+
+Finally, I will compare the fine-tuned DistilBERT model against a zero-shot baseline using Groq's llama-3.3-70b-versatile model. This comparison is important because it shows whether fine-tuning on community-specific examples provides a meaningful improvement over a general-purpose language model.
+
+---
+
 # Mutual Exclusivity and Boundary Rules
 
 The labels are designed to be mutually exclusive by focusing on the primary purpose of the comment.
