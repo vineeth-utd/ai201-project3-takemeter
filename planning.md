@@ -145,6 +145,64 @@ Finally, I will compare the fine-tuned DistilBERT model against a zero-shot base
 
 ---
 
+# Dataset Splitting -
+
+The dataset will be split into training, validation, and test sets using a 70% / 15% / 15% split. The training set will be used to fine-tune the model, the validation set will be used to monitor performance during training, and the test set will be reserved for final evaluation.
+
+The test set will remain unseen during training and will only be used after training is complete. This is important because evaluating on examples the model has already seen would measure memorization rather than generalization. The hold-out test set provides the most realistic estimate of how well the classifier performs on new comments from the community.
+
+Both the fine-tuned model and the zero-shot baseline will be evaluated on the same test set to ensure a fair comparison.
+
+---
+
+# Definition of Success
+
+I do not expect perfect performance because the task is inherently subjective. Many soccer comments contain elements of multiple discourse styles, particularly at the boundary between Analysis and Opinion. As a result, some level of disagreement between humans and the model is expected.
+
+I will consider the project successful if:
+
+* The fine-tuned model achieves higher overall accuracy than the zero-shot baseline on the same test set.
+* The fine-tuned model achieves at least 70% overall accuracy on the test set.
+* No individual class has an F1-score below 0.60.
+* The confusion matrix shows that the model can distinguish Analysis, Opinion, and Reaction comments reasonably consistently, even if some confusion remains between Analysis and Opinion.
+
+For a real community tool, I would consider the classifier "good enough" if it reliably separates emotional reactions from more substantive discussion and if most of its mistakes occur at genuine boundary cases rather than obvious examples. In particular, I would expect the model to perform best on Reaction comments and find Analysis versus Opinion the most difficult distinction.
+
+Even if the model does not achieve perfect accuracy, I will consider it useful if it provides a meaningful improvement over the baseline and reveals specific, interpretable patterns in its errors that could guide future dataset improvements.
+
+---
+
+# AI Tool Plan
+
+## Label Stress-Testing
+
+Before finalizing the label taxonomy, I used AI assistance to review the proposed labels and identify potential overlaps between Analysis, Opinion, and Reaction. I also used AI discussions to evaluate difficult examples that sat near label boundaries and to refine decision rules for ambiguous cases.
+
+The primary goal was to ensure that the labels were mutually exclusive and that most comments could be assigned to exactly one category. In particular, I focused on the Analysis versus Opinion boundary because many soccer comments contain both a judgment and supporting reasoning.
+
+---
+
+## Annotation Assistance
+
+I did not use an LLM to pre-label comments during dataset creation. All 220 comments were manually reviewed and labeled by me using the definitions and decision rules established during the label design phase.
+
+However, I used AI assistance to review a subset of difficult examples after labeling and compare my reasoning against alternative interpretations. When disagreements occurred, I made the final labeling decision myself and updated the decision rules if necessary.
+
+---
+
+## Failure Analysis
+
+After training and evaluation, I plan to use AI assistance to review the model's incorrect predictions and identify possible error patterns. For example, I will look for:
+
+* Frequent confusion between Analysis and Opinion comments
+* Whether short comments are harder to classify than longer comments
+* Whether comments containing both emotion and evaluation are frequently misclassified
+* Whether specific discussion types (post-match reactions, tactical discussions, player debates) produce more errors
+
+Any patterns suggested by AI will be verified manually by reviewing the underlying examples rather than accepting the conclusions automatically. The goal is to use AI as a tool for identifying potential trends while ensuring that the final analysis remains grounded in the actual dataset and evaluation results.
+
+---
+
 # Mutual Exclusivity and Boundary Rules
 
 The labels are designed to be mutually exclusive by focusing on the primary purpose of the comment.
