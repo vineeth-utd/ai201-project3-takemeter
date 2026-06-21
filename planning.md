@@ -80,6 +80,28 @@ Before defining labels, I reviewed comments from multiple sources within r/socce
 
 ---
 
+# Hard Edge Cases
+
+The most difficult boundary in this project is between Analysis and Opinion. Many soccer discussions contain both a judgment and supporting evidence, which makes it challenging to determine whether the primary purpose is explaining a conclusion or simply expressing one.
+
+For example:
+
+> "Limiting Croatia to 0.5 xg suggests that was a better defensive effort than most are saying. I know the back 4 was England's biggest concern going into the tournament but they weren't exactly leaking chances tonight."
+
+This comment could be interpreted as either Analysis or Opinion. It contains a judgment about England's defensive performance, but it also uses a specific statistic as evidence. My decision rule is that if a comment uses evidence, examples, statistics, or reasoning to justify its conclusion, it will be labeled Analysis. If the comment primarily evaluates, predicts, or judges without substantial supporting reasoning, it will be labeled Opinion.
+
+Another difficult boundary exists between Opinion and Reaction.
+
+For example:
+
+> "I love that Tuchel subbed in 3 attacking players even though they had the lead. No matter what happens I'm so happy that England at last look like a fun team to watch."
+
+This comment contains emotional language ("I love"), but its primary purpose is evaluating a coaching decision. In these situations, comments are labeled according to their primary purpose rather than the presence of emotional wording alone.
+
+During annotation, every comment was assigned exactly one label using these decision rules.
+
+---
+
 # Mutual Exclusivity and Boundary Rules
 
 The labels are designed to be mutually exclusive by focusing on the primary purpose of the comment.
