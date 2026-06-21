@@ -102,6 +102,29 @@ During annotation, every comment was assigned exactly one label using these deci
 
 ---
 
+# Data Collection Plan
+
+I collected comments from public discussions in **r/soccer** and **r/PremierLeague**, focusing on a mix of FIFA World Cup post-match threads, Daily Discussion threads, and Premier League discussion threads. Using multiple discussion types helped ensure that the dataset contained a variety of discourse styles rather than only match reactions.
+
+My initial goal was to collect at least 200 comments while maintaining a reasonable balance between Analysis, Opinion, and Reaction comments. During collection, I labeled comments as they were added to the dataset instead of collecting all comments first and labeling later. This allowed me to monitor the class distribution and avoid overrepresenting a single category.
+
+The final dataset contains **220 labeled comments** collected from **five discussion sources**:
+
+* Four discussion threads from r/soccer
+* One discussion thread from r/PremierLeague
+
+Final label distribution:
+
+* Analysis: 74 comments
+* Opinion: 106 comments
+* Reaction: 40 comments
+
+I expected Opinion comments to be the largest category because soccer discussions naturally contain many predictions, evaluations, player comparisons, and judgments. However, I intentionally collected comments from different thread types to ensure Analysis and Reaction comments were also well represented.
+
+If a label had become significantly underrepresented during collection, I planned to collect additional examples from discussion sources where that label appeared more frequently. For example, tactical discussions and long-form football debates typically produced more Analysis comments, while post-match threads produced more Reaction comments. This approach helped maintain a balanced dataset and prevented any single label from dominating the classification task.
+
+---
+
 # Mutual Exclusivity and Boundary Rules
 
 The labels are designed to be mutually exclusive by focusing on the primary purpose of the comment.
