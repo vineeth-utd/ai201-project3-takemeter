@@ -301,7 +301,7 @@ A consistent pattern emerged across the misclassified examples: the model freque
 
 The baseline model struggled primarily with the Analysis versus Opinion boundary, as reflected by the low Analysis recall (0.36). After fine-tuning, Analysis F1 improved from 0.50 to 0.78, indicating that the model learned this distinction much more effectively.
 
-The dominant error pattern was `Reaction → Opinion` rather than `Opinion → Reaction`
+The dominant error pattern was `Reaction → Opinion` rather than `Opinion → Reaction`.
 
 This suggests that the model learned to associate evaluative language with the Opinion label, even when the primary purpose of the comment was emotional expression.
 
