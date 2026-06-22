@@ -153,7 +153,9 @@ The initial training run used the notebook defaults:
 * Learning Rate: 2e-5
 * Batch Size: 16
 
-However, the 3-epoch model struggled to distinguish between the Analysis and Reaction classes and frequently predicted Opinion instead. To investigate whether the model was undertrained, I increased the number of training epochs and compared the resulting performance.
+However, the initial 3-epoch model struggled to distinguish between the Analysis and Reaction classes and frequently predicted Opinion instead. The validation metrics suggested that the model had not learned the class boundaries effectively, so I hypothesized that the model was undertrained rather than overfitting. To test this, I increased the number of training epochs while keeping the learning rate and batch size unchanged.
+
+I also reduced the warmup period from the notebook default because the dataset was small and the total number of training steps was limited. With the original configuration, the model spent a large portion of training in the warmup phase and did not appear to learn effectively.
 
 The final model was trained for **7 epochs** using:
 
@@ -336,3 +338,37 @@ This suggests that the model learned a decision boundary that prioritizes evalua
 As a result, the model learned the Analysis versus Opinion distinction better than expected, but learned the Reaction versus Opinion distinction less effectively than intended. If I were to continue the project, I would focus on collecting more Reaction examples that contain criticism, sarcasm, and frustration in order to strengthen that boundary during training.
 
 Overall, the project reinforced an important lesson: a model does not learn label definitions directly. It learns patterns from examples. Even when the label definitions appear clear to humans, the model may discover a different decision boundary based on the signals that are most common in the training data.
+
+---
+
+## Spec Reflection
+
+One way the project specification helped guide my implementation was its emphasis on label design before model training. Spending time defining the Analysis, Opinion, and Reaction categories before collecting the full dataset made the annotation process much more consistent and revealed potential edge cases early. In particular, thinking about difficult boundary cases between Analysis and Opinion helped prevent many labeling inconsistencies later.
+
+One way my implementation diverged from the original plan was during model training. I initially used the notebook's default training configuration of 3 epochs, but the resulting model heavily over-predicted the Opinion class and performed poorly on the Analysis and Reaction categories. After reviewing the validation results and error patterns, I increased the training duration to 7 epochs. This produced a significantly stronger model and demonstrated that the default configuration was not sufficient for this dataset.
+
+---
+
+## AI Usage
+
+### Instance 1: Label Taxonomy Design
+
+I used AI assistance while designing the label taxonomy for the project. After identifying the initial categories (Analysis, Opinion, and Reaction), I discussed potential overlaps between the labels and reviewed several difficult examples that sat near category boundaries.
+
+The AI helped identify situations where comments could reasonably fit multiple labels, particularly Analysis versus Opinion and Opinion versus Reaction. Based on these discussions, I refined the decision rules used during annotation. For example, I adopted the rule that comments containing evidence or reasoning should be labeled Analysis even when they also contain strong opinions.
+
+---
+
+### Instance 2: Annotation Review
+
+I manually labeled all 220 comments myself and did not use an LLM to pre-label the dataset. However, I used AI assistance to review a subset of difficult examples after labeling.
+
+For several comments, I compared my label choice with alternative interpretations suggested by the AI. When disagreements occurred, I made the final labeling decision myself and updated the annotation guidelines if necessary. This process helped improve consistency without delegating the labeling task itself.
+
+---
+
+### Instance 3: Error Analysis
+
+After evaluating the fine-tuned model, I used AI assistance to help identify common patterns among the model's misclassified examples.
+
+The AI suggested that many errors involved comments containing both emotional language and evaluation. After reviewing the examples manually, I confirmed a consistent Reaction → Opinion confusion pattern. I incorporated this finding into the final evaluation report and used it to explain the gap between the intended label definitions and the model's learned decision boundary.
