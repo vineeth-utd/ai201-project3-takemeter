@@ -314,3 +314,25 @@ This suggests that the model learned to associate evaluative language with the O
 | "Struggling to understand why Rosenoir was even mentioned in this lmao"                        | Opinion         |       0.59 |
 
 The first example is a good demonstration of the model's improved ability to identify Analysis comments. The prediction is reasonable because the comment uses specific evidence (xG) to support a conclusion, which closely matches the definition of Analysis used during annotation.
+
+---
+
+## Reflection: What the Model Learned vs. What I Intended
+
+My original goal was to build a classifier that could distinguish between three different discourse styles in soccer discussions:
+
+* Analysis: evidence-based reasoning and explanation
+* Opinion: evaluations, predictions, and judgments
+* Reaction: emotional responses to events
+
+The final model successfully learned part of this distinction, but not exactly in the way I originally intended.
+
+One of the most encouraging results was the improvement in Analysis classification. Compared to the zero-shot baseline, the fine-tuned model became much better at recognizing comments that contained supporting evidence, statistics, tactical explanations, and cause-and-effect reasoning. This suggests that the model learned some of the patterns that separate analytical discussion from simple evaluation.
+
+However, the model struggled to learn the Reaction category. Many Reaction comments were classified as Opinion, particularly when they contained criticism, frustration, or evaluative language. For example, comments expressing anger toward FIFA scheduling decisions or disbelief about transfer rumors were often predicted as Opinion rather than Reaction.
+
+This suggests that the model learned a decision boundary that prioritizes evaluative language over emotional intent. In other words, it appears to focus more on what is being said than why it is being said. Human annotators can recognize that a comment is primarily expressing frustration even when it contains criticism, but the model often treated criticism itself as the defining feature.
+
+As a result, the model learned the Analysis versus Opinion distinction better than expected, but learned the Reaction versus Opinion distinction less effectively than intended. If I were to continue the project, I would focus on collecting more Reaction examples that contain criticism, sarcasm, and frustration in order to strengthen that boundary during training.
+
+Overall, the project reinforced an important lesson: a model does not learn label definitions directly. It learns patterns from examples. Even when the label definitions appear clear to humans, the model may discover a different decision boundary based on the signals that are most common in the training data.
