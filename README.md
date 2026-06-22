@@ -167,11 +167,13 @@ The final model was trained for **7 epochs** using:
 
 The 7-epoch model achieved the best overall performance, improving overall accuracy and significantly improving Analysis classification compared to earlier training runs. Increasing training beyond 7 epochs did not produce meaningful additional improvements, so the 7-epoch model was selected as the final model.
 
+---
+
 ## Baseline Approach
 
 Before fine-tuning DistilBERT, I evaluated a zero-shot baseline using **Groq's llama-3.3-70b-versatile** model. The purpose of the baseline was to measure how well a general-purpose language model could perform the classification task without any task-specific training.
 
-The baseline prompt described the soccer discussion domain, defined the three labels (Analysis, Opinion, and Reaction), provided one example for each label, and instructed the model to return only the label name. The same test set used for the fine-tuned model was also used for the baseline evaluation to ensure a fair comparison.
+The baseline prompt described the soccer discussion domain, defined the three labels (Analysis, Opinion, and Reaction), provided one example for each label, and instructed the model to return only the label name. Each test example was classified independently using Groq's llama-3.3-70b-versatile model. The same held-out test set used for the fine-tuned model was also used for the baseline evaluation to ensure a fair comparison.
 
 The prompt included the following label definitions:
 
@@ -297,7 +299,7 @@ The dataset contains relatively few short Reaction comments. Additional examples
 
 A consistent pattern emerged across the misclassified examples: the model frequently predicted Opinion when a comment contained both emotion and evaluation.
 
-The baseline model struggled primarily with the Analysis versus Opinion boundary. After fine-tuning, Analysis performance improved substantially, but a new weakness emerged. The model became much better at recognizing evidence-based reasoning but continued to classify many emotionally charged comments as Opinion.
+The baseline model struggled primarily with the Analysis versus Opinion boundary, as reflected by the low Analysis recall (0.36). After fine-tuning, Analysis F1 improved from 0.50 to 0.78, indicating that the model learned this distinction much more effectively.
 
 The dominant error pattern was `Reaction → Opinion` rather than `Opinion → Reaction`
 
