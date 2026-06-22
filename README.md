@@ -132,3 +132,185 @@ The most difficult part of the annotation process was distinguishing between Ana
 **Final label:** Reaction
 
 **Reasoning:** The comment contains an implied opinion about Brazil's quality, but the primary purpose is expressing frustration toward other commenters rather than evaluating the team itself.
+
+---
+
+## Training Approach
+
+### Base Model
+
+The classifier was built by fine-tuning **distilbert-base-uncased**, a lightweight transformer model based on BERT. DistilBERT was chosen because it provides strong language understanding performance while requiring fewer computational resources than larger transformer models.
+
+### Training Setup
+
+Training was performed in **Google Colab** using a free T4 GPU. The dataset was automatically split into training, validation, and test sets using a 70% / 15% / 15% ratio. Comments were tokenized using the DistilBERT tokenizer with a maximum sequence length of 256 tokens.
+
+### Hyperparameter Decisions
+
+The initial training run used the notebook defaults:
+
+* Epochs: 3
+* Learning Rate: 2e-5
+* Batch Size: 16
+
+However, the 3-epoch model struggled to distinguish between the Analysis and Reaction classes and frequently predicted Opinion instead. To investigate whether the model was undertrained, I increased the number of training epochs and compared the resulting performance.
+
+The final model was trained for **7 epochs** using:
+
+* Epochs: 7
+* Learning Rate: 2e-5
+* Batch Size: 16
+* Weight Decay: 0.01
+* Warmup Steps: 0
+
+The 7-epoch model achieved the best overall performance, improving overall accuracy and significantly improving Analysis classification compared to earlier training runs. Increasing training beyond 7 epochs did not produce meaningful additional improvements, so the 7-epoch model was selected as the final model.
+
+## Baseline Approach
+
+Before fine-tuning DistilBERT, I evaluated a zero-shot baseline using **Groq's llama-3.3-70b-versatile** model. The purpose of the baseline was to measure how well a general-purpose language model could perform the classification task without any task-specific training.
+
+The baseline prompt described the soccer discussion domain, defined the three labels (Analysis, Opinion, and Reaction), provided one example for each label, and instructed the model to return only the label name. The same test set used for the fine-tuned model was also used for the baseline evaluation to ensure a fair comparison.
+
+The prompt included the following label definitions:
+
+* **Analysis:** A comment that explains why something happened or supports a claim using reasoning, evidence, statistics, examples, tactics, or cause-and-effect logic.
+* **Opinion:** A comment that evaluates, predicts, compares, ranks, praises, criticizes, or judges without substantial supporting reasoning.
+* **Reaction:** A comment whose primary purpose is expressing emotion, excitement, frustration, disappointment, surprise, humor, or celebration.
+
+The baseline achieved **72.7% accuracy** on the test set and served as the benchmark against which the fine-tuned model was evaluated.
+
+---
+
+## Evaluation Report
+
+### Overall Results
+
+The final fine-tuned DistilBERT model was evaluated against a zero-shot baseline using the same held-out test set.
+
+| Model                                        | Accuracy |
+| -------------------------------------------- | -------: |
+| Zero-Shot Baseline (llama-3.3-70b-versatile) |    72.7% |
+| Fine-Tuned DistilBERT                        |    75.8% |
+
+The fine-tuned model achieved a modest improvement in overall accuracy compared to the baseline. While the improvement was relatively small, the class-level metrics reveal more meaningful differences between the two approaches.
+
+---
+
+### Per-Class Metrics
+
+#### Zero-Shot Baseline
+
+| Label    | Precision | Recall |   F1 |
+| -------- | --------: | -----: | ---: |
+| Analysis |      0.80 |   0.36 | 0.50 |
+| Opinion  |      0.65 |   0.94 | 0.77 |
+| Reaction |      1.00 |   0.83 | 0.91 |
+
+#### Fine-Tuned DistilBERT
+
+| Label    | Precision | Recall |   F1 |
+| -------- | --------: | -----: | ---: |
+| Analysis |      1.00 |   0.64 | 0.78 |
+| Opinion  |      0.67 |   1.00 | 0.80 |
+| Reaction |      1.00 |   0.33 | 0.50 |
+
+The most significant improvement occurred in the Analysis category, where F1 increased from 0.50 to 0.78. The model became much better at identifying evidence-based reasoning and tactical discussion after fine-tuning. Opinion performance remained strong, while Reaction performance decreased substantially.
+
+---
+
+### Confusion Matrix
+
+The confusion matrix below shows the predictions made by the final fine-tuned model on the test set.
+
+| True \ Predicted | Analysis | Opinion | Reaction |
+| ---------------- | -------- | ------- | -------- |
+| Analysis         | 7        | 4       | 0        |
+| Opinion          | 0        | 16      | 0        |
+| Reaction         | 0        | 4       | 2        |
+
+The largest source of error was the Reaction → Opinion direction. Four of the six Reaction comments were classified as Opinion, while Opinion comments were almost never classified as Reaction. This directional pattern suggests that the model learned a strong Opinion boundary and often treated emotional criticism or frustration as evaluative commentary rather than emotional reaction.
+
+---
+
+### Error Analysis
+
+#### Error 1: Analysis → Opinion
+
+**Comment**
+
+> "Manchester United have potential, but my god, they’re in for the rudest awakening when they go from 3,600 mins this year, to >5k next year. Equally, Chelsea are in a great spot to have a massive uplift going from >5k mins to 4k in terms of recovery."
+
+**True Label:** Analysis
+**Predicted Label:** Opinion
+
+**Why it failed**
+
+This comment combines prediction and reasoning. Although it provides evidence related to fixture load and player minutes, it also contains strong evaluative language. The model appears to focus on the prediction and judgment rather than the supporting evidence.
+
+**What could improve it**
+
+Additional training examples that combine evaluation with detailed reasoning may help the model learn that the presence of evidence should outweigh the presence of subjective language.
+
+---
+
+#### Error 2: Reaction → Opinion
+
+**Comment**
+
+> "A 2 hour wait between primetime games on a Saturday is ridiculous. FIFA really fucked the scheduling. It's not even consistent from day to day"
+
+**True Label:** Reaction
+**Predicted Label:** Opinion
+
+**Why it failed**
+
+The comment is primarily expressing frustration, which fits the Reaction label. However, it also contains criticism of FIFA's scheduling decisions. The model appears to interpret the criticism as an evaluation rather than recognizing the emotional tone.
+
+**What could improve it**
+
+More Reaction examples containing criticism, frustration, or complaints would help the model learn that emotional expression can still be the primary purpose of a comment.
+
+---
+
+#### Error 3: Reaction → Opinion
+
+**Comment**
+
+> "Struggling to understand why Rosenoir was even mentioned in this lmao"
+
+**True Label:** Reaction
+**Predicted Label:** Opinion
+
+**Why it failed**
+
+This is a short comment with limited context. Humans can infer frustration and disbelief from the tone, but the model receives very little information beyond a mild criticism.
+
+**What could improve it**
+
+The dataset contains relatively few short Reaction comments. Additional examples of brief emotional reactions could help the model learn this pattern more effectively.
+
+---
+
+### Error Pattern Analysis
+
+A consistent pattern emerged across the misclassified examples: the model frequently predicted Opinion when a comment contained both emotion and evaluation.
+
+The baseline model struggled primarily with the Analysis versus Opinion boundary. After fine-tuning, Analysis performance improved substantially, but a new weakness emerged. The model became much better at recognizing evidence-based reasoning but continued to classify many emotionally charged comments as Opinion.
+
+The dominant error pattern was `Reaction → Opinion` rather than `Opinion → Reaction`
+
+This suggests that the model learned to associate evaluative language with the Opinion label, even when the primary purpose of the comment was emotional expression.
+
+---
+
+### Sample Classifications
+
+| Comment                                                                                        | Predicted Label | Confidence |
+| ---------------------------------------------------------------------------------------------- | --------------- | ---------: |
+| "Limiting Croatia to 0.5 xG suggests that was a better defensive effort than most are saying." | Analysis        |       0.88 |
+| "England were my favorites to win this World Cup and are still my favorites to win it."        | Opinion         |       0.91 |
+| "AVEEEEE IT!!! It’s coming home and there’s nothing you can do about it!!! HAROLDDDDD"         | Reaction        |       0.79 |
+| "A 2 hour wait between primetime games on a Saturday is ridiculous."                           | Opinion         |       0.70 |
+| "Struggling to understand why Rosenoir was even mentioned in this lmao"                        | Opinion         |       0.59 |
+
+The first example is a good demonstration of the model's improved ability to identify Analysis comments. The prediction is reasonable because the comment uses specific evidence (xG) to support a conclusion, which closely matches the definition of Analysis used during annotation.
