@@ -71,3 +71,64 @@ To keep the labels mutually exclusive, comments were labeled according to their 
 * **Reaction** expresses how someone feels.
 
 Every comment was assigned exactly one label, and no additional "other" category was used.
+
+---
+
+## Dataset
+
+### Data Source
+
+The dataset consists of 220 manually labeled comments collected from public discussion threads in r/soccer and r/PremierLeague. Comments were gathered from a mixture of FIFA World Cup post-match threads, Daily Discussion threads, and Premier League discussion threads to capture different styles of soccer discourse.
+
+### Label Distribution
+
+| Label     |   Count | Percentage |
+| --------- | ------: | ---------: |
+| Analysis  |      74 |      33.6% |
+| Opinion   |     106 |      48.2% |
+| Reaction  |      40 |      18.2% |
+| **Total** | **220** |   **100%** |
+
+No single label exceeded 70% of the dataset, which helped reduce the risk of the model learning a majority-class shortcut.
+
+### Labeling Process
+
+All comments were manually reviewed and assigned exactly one label based on the definitions described above. Rather than collecting all comments first and labeling them afterward, comments were labeled during collection so that class balance could be monitored continuously.
+
+The most difficult part of the annotation process was distinguishing between Analysis and Opinion. Many soccer comments contain both a judgment and supporting reasoning, requiring a decision about the comment's primary purpose.
+
+### Difficult-to-Label Examples
+
+#### Example 1
+
+> "Limiting Croatia to 0.5 xG suggests that was a better defensive effort than most are saying. I know the back 4 was England's biggest concern going into the tournament but they weren't exactly leaking chances tonight."
+
+**Possible labels:** Analysis, Opinion
+
+**Final label:** Analysis
+
+**Reasoning:** The comment contains a judgment about England's defensive performance, but the conclusion is supported using a specific statistic (xG). The evidence is central to the argument, so it was labeled Analysis.
+
+---
+
+#### Example 2
+
+> "I love that Tuchel subbed in 3 attacking players even though they had the lead. No matter what happens I'm so happy that England at last look like a fun team to watch."
+
+**Possible labels:** Opinion, Reaction
+
+**Final label:** Opinion
+
+**Reasoning:** The comment contains emotional language, but its primary purpose is evaluating a coaching decision rather than expressing an emotional reaction to a match event.
+
+---
+
+#### Example 3
+
+> "It's wild that y'all are pretending like Brazil is a bottom tier team after a 3-0 win. A lot of y'all are gonna be disappointed when your favs lose or get eliminated earlier."
+
+**Possible labels:** Reaction, Opinion
+
+**Final label:** Reaction
+
+**Reasoning:** The comment contains an implied opinion about Brazil's quality, but the primary purpose is expressing frustration toward other commenters rather than evaluating the team itself.
